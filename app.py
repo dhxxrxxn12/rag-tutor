@@ -41,7 +41,24 @@ with st.sidebar:
                "otherwise answers are the most relevant passages (extractive).")
 
 st.header("2. Ask a question")
-question = st.text_input("e.g. What gas do plants absorb for photosynthesis?")
+
+
+def _voice_question():
+    """Record a spoken question (callback: runs before rerun, may set widget state)."""
+    try:
+        from voice_input import listen
+
+        st.session_state["question_input"] = listen(seconds=5)
+        st.session_state["voice_error"] = ""
+    except Exception as exc:
+        st.session_state["voice_error"] = f"{type(exc).__name__}: {exc}"
+
+
+st.button("🎤 Ask by Voice (5 seconds)", on_click=_voice_question,
+          help="Records 5 seconds from your microphone and fills the question box (Whisper-tiny, offline after first download).")
+if st.session_state.get("voice_error"):
+    st.error(f"Voice input failed: {st.session_state['voice_error']}")
+question = st.text_input("e.g. What gas do plants absorb for photosynthesis?", key="question_input")
 if st.button("Ask PadhaiMitra", type="primary"):
     index = st.session_state.get("index")
     if index is None:

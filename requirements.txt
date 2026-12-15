@@ -4,3 +4,5 @@ sentence-transformers>=2.7
 faiss-cpu>=1.8
 requests>=2.32
 numpy>=1.26
+transformers>=4.40
+sounddevice>=0.4.6

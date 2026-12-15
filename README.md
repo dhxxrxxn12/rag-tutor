@@ -38,6 +38,7 @@ streamlit run app.py
 | `app.py` | Streamlit UI - upload, build index, ask, sources view |
 | `retriever.py` | PDF/TXT loading, chunking, FAISS index, optional Gemini answers |
 | `sample_notes.txt` | Bundled demo notes (Photosynthesis + French Revolution) |
+| `voice_input.py` | Voice questions: mic recording + local Whisper-tiny transcription |
 | `tests/test_retriever.py` | Chunking unit tests (stdlib only, no model download) |
 
 ## Test logic only
@@ -52,6 +53,8 @@ python3 -m unittest discover -s tests -v
 - [x] FAISS cosine search with sentence-transformer embeddings
 - [x] Answers with page citations; optional Gemini generation via env key
 - [x] Unit tests for chunking
+- [x] Voice questions ("Ask by Voice" - Whisper-tiny, offline after first download;
+      verified: spoken question transcribed exactly)
 - [ ] Scanned-PDF OCR support (Phase 2 idea)
 - [ ] MCQ/flashcard generation from chunks (Phase 2 idea)
 
@@ -60,3 +63,4 @@ python3 -m unittest discover -s tests -v
 - Scanned-image PDFs have no text layer - needs OCR (not in Phase 1).
 - Extractive answers quote passages; they don't rewrite/summarize.
 - Answer quality depends on chunk quality and question phrasing.
+- Voice input needs microphone permission; Whisper-tiny (~75 MB) downloads on first use.
