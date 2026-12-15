@@ -11,8 +11,22 @@ _MODEL = None
 _DIM = None
 
 
+_ocr_reader = None
+
+
+def _load_image_text(path):
+    """OCR a photo/screenshot of notes (for scanned pages exported as images)."""
+    global _ocr_reader
+    if _ocr_reader is None:
+        import easyocr
+
+        _ocr_reader = easyocr.Reader(["en"], gpu=False, verbose=False)
+    results = _ocr_reader.readtext(str(path))
+    return " ".join(text for _bbox, text, _prob in results)
+
+
 def load_text_pages(path):
-    """Return [{'page': int, 'text': str}] for a .txt or .pdf file."""
+    """Return [{'page': int, 'text': str}] for a .txt, .pdf, or image file."""
     lower = str(path).lower()
     if lower.endswith(".pdf"):
         from pypdf import PdfReader
@@ -20,12 +34,26 @@ def load_text_pages(path):
         reader = PdfReader(path)
         return [{"page": i + 1, "text": (page.extract_text() or "")}
                 for i, page in enumerate(reader.pages)]
+    if lower.endswith((".png", ".jpg", ".jpeg")):
+        return [{"page": 1, "text": _load_image_text(path)}]
     with open(path, encoding="utf-8", errors="ignore") as f:
         return [{"page": 1, "text": f.read()}]
 
 
+RELEVANCE_THRESHOLD = 0.25
+
+
+def is_relevant(hits, threshold=RELEVANCE_THRESHOLD):
+    """True if the best hit is similar enough to be treated as an answer source.
+
+    Measured on sample notes: relevant questions scored 0.64-0.72,
+    an out-of-scope question scored 0.05.
+    """
+    return bool(hits) and float(hits[0].get("score", 0)) >= threshold
+
+
 def split_text(text, page, chunk_size=800, overlap=120):
-    """Split one page of text into overlapping chunks."""
+    """Split one page into overlapping chunks, preferring sentence boundaries."""
     text = " ".join(str(text).split())
     if not text:
         return []
@@ -33,6 +61,10 @@ def split_text(text, page, chunk_size=800, overlap=120):
     start = 0
     while start < len(text):
         end = min(start + chunk_size, len(text))
+        if end < len(text):
+            cut = text.rfind(". ", start + chunk_size // 2, end)
+            if cut != -1:
+                end = cut + 1  # end chunk at a sentence boundary when possible
         chunks.append({"page": page, "text": text[start:end]})
         if end >= len(text):
             break

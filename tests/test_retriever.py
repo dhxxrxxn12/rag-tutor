@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from retriever import chunk_pages, split_text
+from retriever import chunk_pages, is_relevant, split_text
 
 
 class TestChunking(unittest.TestCase):
@@ -29,6 +29,21 @@ class TestChunking(unittest.TestCase):
                  {"page": 7, "text": "Beta text from page seven."}]
         chunks = chunk_pages(pages)
         self.assertEqual({c["page"] for c in chunks}, {1, 7})
+
+
+class TestSentenceChunksAndRelevance(unittest.TestCase):
+    def test_chunks_prefer_sentence_boundaries(self):
+        sentences = " ".join(f"Sentence number {i} explains a concept clearly." for i in range(40))
+        chunks = split_text(sentences, page=1, chunk_size=200, overlap=40)
+        self.assertGreater(len(chunks), 1)
+        # all but the last chunk should end at a sentence boundary
+        for chunk in chunks[:-1]:
+            self.assertTrue(chunk["text"].rstrip().endswith("."), chunk["text"][-30:])
+
+    def test_relevance_gate(self):
+        self.assertTrue(is_relevant([{"score": 0.72}]))
+        self.assertFalse(is_relevant([{"score": 0.05}]))
+        self.assertFalse(is_relevant([]))
 
 
 if __name__ == "__main__":

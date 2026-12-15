@@ -56,12 +56,18 @@ python3 -m unittest discover -s tests -v
 - [x] Voice questions ("Ask by Voice" - Whisper-tiny, offline after first download;
       verified: spoken question transcribed exactly, and a heard question
       auto-asks (fires once) without a second click)
-- [ ] Scanned-PDF OCR support (Phase 2 idea)
+- [x] Sentence-aware chunking (chunks end at sentence boundaries when possible)
+- [x] Relevance gate: below 0.25 similarity the app says "not in your notes"
+      instead of presenting a passage as the answer
+- [x] Photo-of-notes OCR: upload PNG/JPG screenshots of pages (EasyOCR)
+- [ ] Scanned-PDF OCR support (multi-page rasterization)
 - [ ] MCQ/flashcard generation from chunks (Phase 2 idea)
 
 ## Limitations
 
-- Scanned-image PDFs have no text layer - needs OCR (not in Phase 1).
+- Scanned-image PDFs have no text layer. Workaround: upload a PNG/JPG photo
+  or screenshot of the page instead (OCR support added); direct scanned-PDF
+  rasterization is still TODO.
 - Extractive answers quote passages; they don't rewrite/summarize.
 - Answer quality depends on chunk quality and question phrasing.
 - Voice input needs microphone permission; Whisper-tiny (~75 MB) downloads on first use.

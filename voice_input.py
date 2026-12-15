@@ -83,6 +83,18 @@ def transcribe_file(path):
     return str(result.get("text", "")).strip()
 
 
+def is_silent(path, rms_threshold=0.01):
+    """True if the WAV audio is essentially silence (Whisper hallucinates on silence)."""
+    audio, _rate = _read_wav_float(path)
+    if audio.size == 0:
+        return True
+    rms = float((audio.astype(float) ** 2).mean() ** 0.5)
+    return rms < rms_threshold
+
+
 def listen(seconds=5):
-    """Record then transcribe. Returns cleaned question text."""
-    return clean_question(transcribe_file(record_audio(seconds=seconds)))
+    """Record then transcribe. Returns '' for silence instead of hallucinations."""
+    path = record_audio(seconds=seconds)
+    if is_silent(path):
+        return ""
+    return clean_question(transcribe_file(path))

@@ -4,7 +4,7 @@ import os
 
 import streamlit as st
 
-from retriever import NoteIndex, chunk_pages, generated_answer, load_text_pages
+from retriever import NoteIndex, chunk_pages, generated_answer, is_relevant, load_text_pages
 
 st.set_page_config(page_title="PadhaiMitra", page_icon="📚", layout="wide")
 st.title("📚 PadhaiMitra - Chat with Your Notes")
@@ -16,7 +16,8 @@ SAMPLE = os.path.join(HERE, "sample_notes.txt")
 with st.sidebar:
     st.header("1. Add notes")
     use_sample = st.checkbox("Use sample notes (Photosynthesis + French Revolution)", value=True)
-    uploads = st.file_uploader("Or upload your own PDF/TXT files", type=["pdf", "txt"],
+    uploads = st.file_uploader("Or upload your own PDF/TXT or photo of notes (PNG/JPG, OCR)",
+                               type=["pdf", "txt", "png", "jpg", "jpeg"],
                                accept_multiple_files=True)
     if st.button("Build Index", type="primary"):
         pages = []
@@ -85,10 +86,12 @@ if _auto_ask or st.button("Ask PadhaiMitra", type="primary"):
         if answer:
             st.write(answer)
             st.caption("Generated with Gemini, grounded on the passages below.")
+        elif not is_relevant(hits):
+            st.write("I couldn't find this in your notes. Try rephrasing, "
+                     "or check the closest passages below just in case.")
         else:
             st.write("Most relevant passage from your notes:")
-            if hits:
-                st.info(hits[0]["text"])
+            st.info(hits[0]["text"])
         st.subheader("Sources")
         for i, hit in enumerate(hits, 1):
             with st.expander(f"Source {i} — page {hit['page']} · match {hit['score']:.0%}"):
