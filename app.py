@@ -44,12 +44,19 @@ st.header("2. Ask a question")
 
 
 def _voice_question():
-    """Record a spoken question (callback: runs before rerun, may set widget state)."""
+    """Record a spoken question (callback: runs before rerun, may set widget state).
+
+    A heard question also sets voice_auto_ask so the app answers immediately,
+    without a second click.
+    """
     try:
         from voice_input import listen
 
-        st.session_state["question_input"] = listen(seconds=5)
+        question = listen(seconds=5)
+        st.session_state["question_input"] = question
         st.session_state["voice_error"] = ""
+        if question:
+            st.session_state["voice_auto_ask"] = True
     except Exception as exc:
         st.session_state["voice_error"] = f"{type(exc).__name__}: {exc}"
 
@@ -59,7 +66,9 @@ st.button("🎤 Ask by Voice (5 seconds)", on_click=_voice_question,
 if st.session_state.get("voice_error"):
     st.error(f"Voice input failed: {st.session_state['voice_error']}")
 question = st.text_input("e.g. What gas do plants absorb for photosynthesis?", key="question_input")
-if st.button("Ask PadhaiMitra", type="primary"):
+_auto_ask = bool(st.session_state.get("voice_auto_ask"))
+if _auto_ask or st.button("Ask PadhaiMitra", type="primary"):
+    st.session_state["voice_auto_ask"] = False  # voice-asked question fires exactly once
     index = st.session_state.get("index")
     if index is None:
         st.warning("Build the index first (sidebar → Build Index).")

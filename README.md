@@ -54,7 +54,8 @@ python3 -m unittest discover -s tests -v
 - [x] Answers with page citations; optional Gemini generation via env key
 - [x] Unit tests for chunking
 - [x] Voice questions ("Ask by Voice" - Whisper-tiny, offline after first download;
-      verified: spoken question transcribed exactly)
+      verified: spoken question transcribed exactly, and a heard question
+      auto-asks (fires once) without a second click)
 - [ ] Scanned-PDF OCR support (Phase 2 idea)
 - [ ] MCQ/flashcard generation from chunks (Phase 2 idea)
 
